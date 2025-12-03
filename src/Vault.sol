@@ -42,7 +42,7 @@ contract Vault {
      * @dev allows users to deposit ETH into the vault and mint rebase tokens in return
      */
     function deposit() external payable moreThanZero(msg.value) {
-        i_rebaseToken.mint(msg.sender, msg.value);
+        i_rebaseToken.mint(msg.sender, msg.value, i_rebaseToken.getInterestRate());
         emit Deposit(msg.sender, msg.value);
     }
 

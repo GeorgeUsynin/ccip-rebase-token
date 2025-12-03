@@ -102,9 +102,9 @@ contract RebaseToken is ERC20, Ownable, AccessControl {
      * @param _value The number of tokens to mint.
      * @dev this function increases the total supply.
      */
-    function mint(address _to, uint256 _value) external onlyRole(MINT_AND_BURN_ROLE) {
+    function mint(address _to, uint256 _value, uint256 _userInterestRate) external onlyRole(MINT_AND_BURN_ROLE) {
         _mintAccruedInterest(_to);
-        s_userInterestRate[_to] = s_interestRate;
+        s_userInterestRate[_to] = _userInterestRate;
         _mint(_to, _value);
     }
 
@@ -168,14 +168,14 @@ contract RebaseToken is ERC20, Ownable, AccessControl {
      */
     function transferFrom(address _sender, address _recipient, uint256 _amount) public override returns (bool) {
         // accumulates the balance of the user so it is up to date with any interest accumulated.
-        _mintAccruedInterest(msg.sender);
+        _mintAccruedInterest(_sender);
         _mintAccruedInterest(_recipient);
         if (_amount == type(uint256).max) {
-            _amount = balanceOf(msg.sender);
+            _amount = balanceOf(_sender);
         }
         if (balanceOf(_recipient) == 0) {
             // Update the users interest rate only if they have not yet got one (or they transferred/burned all their tokens). Otherwise people could force others to have lower interest.
-            s_userInterestRate[_recipient] = s_userInterestRate[msg.sender];
+            s_userInterestRate[_recipient] = s_userInterestRate[_sender];
         }
 
         return super.transferFrom(_sender, _recipient, _amount);

@@ -45,11 +45,11 @@ contract RebaseTokenTest is Test {
         uint256 startBalance = rebaseToken.balanceOf(user);
         assertEq(startBalance, amount);
 
-        vm.warp(block.timestamp + 1 hours);
+        vm.warp(vm.getBlockTimestamp() + 1 hours);
         uint256 middleBalance = rebaseToken.balanceOf(user);
         assertGt(middleBalance, startBalance);
 
-        vm.warp(block.timestamp + 1 hours);
+        vm.warp(vm.getBlockTimestamp() + 1 hours);
         uint256 endBalance = rebaseToken.balanceOf(user);
         assertGt(endBalance, middleBalance);
 
@@ -73,7 +73,7 @@ contract RebaseTokenTest is Test {
 
         _depositAmount(depositAmount);
 
-        vm.warp(block.timestamp + time);
+        vm.warp(vm.getBlockTimestamp() + time);
         uint256 balanceAfterSomeTime = rebaseToken.balanceOf(user);
 
         uint256 accruedAmount = balanceAfterSomeTime - depositAmount;
@@ -131,11 +131,12 @@ contract RebaseTokenTest is Test {
     }
 
     function testCannotCallMintAndBurn() public {
+        uint256 userInterestRate = rebaseToken.getUserInterestRate(user);
         vm.prank(user);
         vm.expectRevert(
             abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, user, MINT_AND_BURN_ROLE)
         );
-        rebaseToken.mint(user, 100);
+        rebaseToken.mint(user, 100, userInterestRate);
         vm.prank(user);
         vm.expectRevert(
             abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, user, MINT_AND_BURN_ROLE)
@@ -148,7 +149,7 @@ contract RebaseTokenTest is Test {
         _depositAmount(amount);
         assertEq(rebaseToken.getPrincipalBalanceOf(user), amount);
 
-        vm.warp(block.timestamp + 1 hours);
+        vm.warp(vm.getBlockTimestamp() + 1 hours);
         assertEq(rebaseToken.getPrincipalBalanceOf(user), amount);
     }
 
